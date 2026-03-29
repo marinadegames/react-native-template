@@ -1,35 +1,50 @@
-import { StyleSheet, Text, View } from "react-native";
+import { GameBottomBar } from "@/app/components/GameBottomBar";
+import { GameSettingsModal } from "@/app/components/GameSettingsModal";
+import { GameTopBar } from "@/app/components/GameTopBar";
+import { HapticsProvider } from "@/lib/haptics/HapticsContext";
+import {
+  PhaserBackground,
+  type PhaserBackgroundHandle,
+} from "@/lib/phaser/PhaserBackground";
+import { useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
 
 export default function HomeScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Hello World</Text>
-      <Text>HELLO WORLD!!!</Text>
-      <View style={styles.box} />
-      <Image
-        source={require("@/assets/images/icon.png")}
-        style={styles.image}
+    <HapticsProvider>
+      <HomeScreenInner />
+    </HapticsProvider>
+  );
+}
+
+function HomeScreenInner() {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const phaserRef = useRef<PhaserBackgroundHandle>(null);
+
+  return (
+    <View style={styles.screen} id="game-container">
+      <PhaserBackground ref={phaserRef} />
+      <View style={styles.content} pointerEvents="box-none">
+        <GameTopBar onPressSettings={() => setSettingsOpen(true)} />
+        <GameBottomBar onPressRestart={() => phaserRef.current?.clearField()} />
+      </View>
+      <GameSettingsModal
+        visible={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
+    backgroundColor: "#070718",
   },
-  text: {
-    fontSize: 24,
-  },
-  box: {
-    width: 100,
-    height: 100,
-    backgroundColor: "red",
-    borderRadius: 10,
-    borderWidth: 4,
-    borderColor: "black",
-    margin: 10,
+  content: {
+    flex: 1,
+    borderWidth: 2,
+    width: "100%",
+    height: "100%",
   },
 });
